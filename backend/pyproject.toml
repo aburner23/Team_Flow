@@ -1,0 +1,54 @@
+[project]
+name = "teamflow-backend"
+version = "0.1.0"
+description = "TeamFlow API: a real-time workspace for group projects"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "sqlalchemy[asyncio]>=2.0.30",
+    "asyncpg>=0.29",
+    "alembic>=1.13",
+    "redis>=5.0",
+    "structlog>=24.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.26",
+    "httpx>=0.27",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: basic errors, I: import order, UP: modern syntax,
+# B: likely bugs, ASYNC: blocking calls in async code, S: security, SIM: simpler code
+select = ["E", "F", "I", "UP", "B", "ASYNC", "S", "SIM"]
+
+[tool.ruff.lint.isort]
+# There is a local folder called "alembic", but imports of it mean the library.
+known-third-party = ["alembic"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+# One event loop for the whole run, so the database connection pool can be reused.
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
